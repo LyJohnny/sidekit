@@ -63,6 +63,98 @@ enum SafariSplitScreen {
         }
     }
 
+    /// Menu bar › Reset Safari Windows: undo whatever a split left behind. Ends the split,
+    /// turns the full-screen toolbar back on (or to the user's own setting, if Capture + saved
+    /// it), takes every Safari window out of full screen and the Dock, and moves any window
+    /// that's off every screen back onto the main one. `done` gets a one-line summary.
+    static func resetSafari(done: @escaping @MainActor (String) -> Void) {
+        guard AXIsProcessTrusted() else {
+            ScrollReverser.promptForPermission()
+            return
+        }
+        guard let safari = runningSafari() else { done("Safari isn't open."); return }
+        let app = AXUIElementCreateApplication(safari.processIdentifier)
+        limitWaits()
+        stopWatching()   // also hides the divider menu and marks the split over for the extension
+        let defaults = UserDefaults.standard
+        let showToolbar = defaults.object(forKey: toolbarOriginalKey) as? Bool ?? true
+        var value: CFTypeRef?
+        let windows = AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &value) == .success
+            ? value as? [AXUIElement] ?? [] : []
+        let isFull = { (w: AXUIElement) -> Bool in
+            var v: CFTypeRef?
+            return AXUIElementCopyAttributeValue(w, "AXFullScreen" as CFString, &v) == .success && (v as? Bool) == true
+        }
+        let full = windows.filter(isFull)
+
+        whenFrontmost(safari) {
+            // The toolbar setting lands in the key window, and its check mark reads right
+            // only in full screen, so set it in a full-screen window first if there is one.
+            let settle = { (then: @escaping @MainActor () -> Void) in
+                if let first = full.first { focus(first, app, then: then) } else { then() }
+            }
+            settle {
+                setToolbarHidden(!showToolbar, app)
+                defaults.removeObject(forKey: toolbarOriginalKey)
+                for w in windows {
+                    AXUIElementSetAttributeValue(w, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+                }
+                for w in full { AXUIElementSetAttributeValue(w, "AXFullScreen" as CFString, kCFBooleanFalse) }
+                // Leaving full screen animates for about a second; then fix the positions.
+                DispatchQueue.main.asyncAfter(deadline: .now() + (full.isEmpty ? 0 : 1.5)) {
+                    let moved = windows.filter(moveOnScreen).count
+                    let away = windowsOnOtherDesktops(safari, besides: windows)
+                    var changes: [String] = []
+                    if !full.isEmpty { changes.append("\(full.count) left full screen") }
+                    if moved > 0 { changes.append("\(moved) moved back on screen") }
+                    var line = "Safari windows reset" + (changes.isEmpty ? "" : ": " + changes.joined(separator: ", ")) + "."
+                    if away > 0 {
+                        line += " \(away) \(away == 1 ? "window is" : "windows are") on another desktop: open Mission Control to see \(away == 1 ? "it" : "them")."
+                    }
+                    done(line)
+                }
+            }
+        }
+    }
+
+    /// A window that sits off every screen (a display was unplugged, or a split left it
+    /// outside) goes back onto the main screen. Returns true when it was moved.
+    private static func moveOnScreen(_ window: AXUIElement) -> Bool {
+        guard let rect = frame(window), let main = NSScreen.screens.first else { return false }
+        // Accessibility frames start at the main screen's top-left corner, y going down.
+        let top = main.frame.maxY
+        let visible = NSScreen.screens.map {
+            CGRect(x: $0.visibleFrame.minX, y: top - $0.visibleFrame.maxY,
+                   width: $0.visibleFrame.width, height: $0.visibleFrame.height)
+        }
+        // Enough of the title bar on some screen to grab it: leave the window alone.
+        let titleBar = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: 30)
+        if visible.contains(where: { $0.intersection(titleBar).width >= 100 }) { return false }
+        let target = visible[0]
+        var size = CGSize(width: min(rect.width, target.width), height: min(rect.height, target.height))
+        var origin = CGPoint(x: target.minX, y: target.minY)
+        if let s = AXValueCreate(.cgSize, &size) { AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, s) }
+        if let p = AXValueCreate(.cgPoint, &origin) { AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, p) }
+        return true
+    }
+
+    /// Safari windows Accessibility can't reach: they're on another desktop (Space), which
+    /// apps can't move windows from. Counted from the window list, to say where they went.
+    private static func windowsOnOtherDesktops(_ safari: NSRunningApplication, besides reachable: [AXUIElement]) -> Int {
+        let list = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        let reachableFrames = reachable.compactMap(frame)
+        return list.filter { info in
+            guard (info[kCGWindowOwnerPID as String] as? pid_t) == safari.processIdentifier,
+                  (info[kCGWindowLayer as String] as? Int) == 0,
+                  (info[kCGWindowIsOnscreen as String] as? Bool) != true,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds),
+                  rect.width >= 400, rect.height >= 300,
+                  !((info[kCGWindowName as String] as? String) ?? "").isEmpty else { return false }   // Safari's own helper windows have no title
+            return !reachableFrames.contains { $0.equalTo(rect) }
+        }.count
+    }
+
     /// Switching tabs while split: the video tab hides the toolbar, other tabs show it.
     /// Only while Capture + is watching a split: the extension can think a tab is still split
     /// after macOS ended it, and a tab switch then hid the toolbar in every full-screen window

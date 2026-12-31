@@ -197,6 +197,8 @@ final class MenuBarController: NSObject {
 
         menu.addItem(item("Safari Video Extension…", #selector(openSafariExtensionMenu(_:)),
                           symbol: "safari"))
+        menu.addItem(item("Reset Safari Windows", #selector(resetSafariMenu(_:)),
+                          symbol: "arrow.counterclockwise"))
 
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(openSettingsMenu(_:)),
@@ -294,6 +296,13 @@ final class MenuBarController: NSObject {
     @objc private func openSettingsMenu(_ sender: Any?) { settingsWindow.show() }
     func showSettings() { settingsWindow.show() }
     @objc private func openOnboardingMenu(_ sender: Any?) { onboarding.show() }
+
+    /// Puts Safari back to normal after a split went wrong (hidden toolbar, a window stuck in
+    /// full screen or off screen), and says what it did.
+    @objc private func resetSafariMenu(_ sender: Any?) {
+        notifier.requestAuthorizationIfNeeded()
+        SafariSplitScreen.resetSafari { [weak self] summary in self?.notifier.notify("Safari reset", summary) }
+    }
 
     /// Opens Safari's Extensions settings with "Capture + Video" selected, where it's turned on.
     @objc private func openSafariExtensionMenu(_ sender: Any?) {
@@ -1067,6 +1076,15 @@ final class RecordingNotifier: NSObject, UNUserNotificationCenterDelegate {
         guard !didRequestAuthorization else { return }
         didRequestAuthorization = true
         center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    /// A plain one-off notice (e.g. what Reset Safari Windows did).
+    func notify(_ title: String, _ body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil),
+                   withCompletionHandler: nil)
     }
 
     /// Explains an automatic stop: the recording hit the duration failsafe. The
