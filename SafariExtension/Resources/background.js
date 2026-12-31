@@ -154,7 +154,9 @@ async function splitCheck(tab) {
     return { split: "off" };
 }
 
+let splitSentAt = 0;
 async function splitGo(side, tab) {
+    splitSentAt = Date.now();
     const splits = await getSplits();
     splits[tab.id] = tab.windowId;
     const saved = setSplits(splits);   // don't make the split wait on storage
@@ -202,7 +204,14 @@ async function fillOff(tab) {
     if (!(tab.id in splits)) return;
     delete splits[tab.id];
     await setSplits(splits);
-    native({ type: "split", side: "off" });
+    leaveSplit();
+}
+
+// Only leave a split that's still on: after macOS ended it, "off" would take whatever
+// Safari window is in front out of full screen. A split just asked for counts as on
+// (Sidekit marks it once ⌘⇧ are let go, up to about 2 s later).
+async function leaveSplit() {
+    if (Date.now() - splitSentAt < 4000 || await splitActive()) native({ type: "split", side: "off" });
 }
 
 // While split, other tabs in that window are ordinary pages: show the toolbar for them
@@ -219,7 +228,7 @@ browser.tabs.onRemoved.addListener(async (tabId) => {
     if (!(tabId in splits)) return;
     delete splits[tabId];
     await setSplits(splits);
-    native({ type: "split", side: "off" });   // the video's gone: leave split too
+    leaveSplit();   // the video's gone: leave split too
 });
 
 async function popOut() {

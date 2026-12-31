@@ -109,7 +109,7 @@
             browser.runtime.sendMessage({ type: "fill-off" }).catch(() => { });
             return;
         }
-        const t = e.target;
+        const t = e.composedPath()[0];   // the real field, also inside a web component
         const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
         // Option + / Option −: zoom the cropped video 3% per press (held keys repeat).
         // content.js marks the event when it used it (only while cropping); otherwise the

@@ -376,7 +376,7 @@ video.${C.stretch} { object-fit: fill !important; }
         clearTimeout(snapTimer);
         snapTimer = setTimeout(() => { if (zoom !== 1 && Math.abs(zoom - 1) < 0.02) zoomTo(1); }, 250);
     }
-    // Option + / Option − (from keys.js): 1% per press.
+    // Option + / Option − (from keys.js): 3% per press.
     document.addEventListener("cpxv-zoom-step", (e) => {
         if (!crop || !crop.video.isConnected || !mine()) return;
         e.preventDefault();   // tells keys.js the key was used
@@ -407,13 +407,18 @@ video.${C.stretch} { object-fit: fill !important; }
         window[method]("wheel", onWheel, { capture: true, passive: false });
         window[method]("pointermove", onDragMove, true);
     }
+    const dropClick = (c) => { c.preventDefault(); c.stopImmediatePropagation(); };
     const endDrag = (e) => {
         if (!drag) return;
         drag = null;
         document.documentElement.style.removeProperty("cursor");
         e.preventDefault();
         e.stopImmediatePropagation();
-        window.addEventListener("click", (c) => { c.preventDefault(); c.stopImmediatePropagation(); }, { capture: true, once: true });
+        // No click follows a cancelled drag or one let go outside the page, so stop waiting
+        // for it: it used to swallow the next real click instead.
+        if (e.type !== "pointerup") return;
+        window.addEventListener("click", dropClick, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", dropClick, true), 100);
     };
     window.addEventListener("pointerup", endDrag, true);
     window.addEventListener("pointercancel", endDrag, true);

@@ -1,5 +1,8 @@
 # Sidekit Video (Safari extension): gotchas
 
+Called "Capture + Video" before 2.1; the bundle id, `captureplus://` links, `safariVideo.*`
+settings and `data-cpxv-*` attributes keep their old names.
+
 Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events and screenshots.
 
 - **YouTube swallows arrow keys.** Its own early `keydown` listener stops arrow
@@ -105,3 +108,8 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
   to the old video tab turned "Always Show Toolbar in Full Screen" off for good, so full-screen
   Safari had no search field or new-tab button. Now Sidekit ignores toolbar requests unless
   it's watching a split, and the background drops a split tab that Sidekit says is over.
+- **A stale split tab also ended other full-screen windows (fixed in 2.0.2).** Same leftover
+  `splitTabs` entry as above: closing that tab, or Esc in it, still sent `split?side=off`, which
+  takes whatever Safari window is in front out of full screen. `leaveSplit` now checks the split is
+  still on. A split asked for in the last 4 s counts as on, because Sidekit marks it only once ⌘⇧
+  are let go; without that, Esc right after the shortcut would leave the split on.
