@@ -63,6 +63,9 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
 - **Fill survives a page reload.** `content.js` remembers fill in `sessionStorage` (per tab and
   URL) and puts it back once the page has loaded, so a site that refreshes itself comes back
   filled inside split full screen. If macOS ended the split meanwhile, `check-split` turns it off.
+- **Optional site scripts.** Files in `SafariExtension/local/` (ignored by git) are added to the
+  extension by `scripts/build.sh`, in the one `content_scripts` entry. Public releases leave them
+  out (`PUBLIC_BUILD=1`, set by `scripts/release.sh`).
 - **Manual zoom matches Ultrawidey.** Zoom mode draws the video at its own shape
   (`object-fit: contain`) and scales it to fill the player; the manual zoom multiplies that
   fill scale, as Ultrawidey does. So zooming out goes from "fills the ultrawide" down to the

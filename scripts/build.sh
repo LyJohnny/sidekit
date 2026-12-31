@@ -17,6 +17,23 @@ command -v xcodegen >/dev/null || { echo "✗ xcodegen not found — run: brew i
 security find-identity -v -p codesigning 2>/dev/null | grep -q "$CN" \
   || { echo "✗ No '$CN' certificate in the keychain — add it in Xcode → Settings → Accounts → Manage Certificates"; exit 1; }
 
+# Optional extra page scripts for this Mac only (SafariExtension/local, ignored by git):
+# added for this build, taken out again when the script ends. Releases skip them.
+RES="SafariExtension/Resources"
+if [ -z "${PUBLIC_BUILD:-}" ] && ls SafariExtension/local/*.js >/dev/null 2>&1; then
+  cp "$RES/manifest.json" "$RES/../manifest.backup.json"
+  restore_extras() {
+    for f in SafariExtension/local/*.js; do rm -f "$RES/$(basename "$f")"; done
+    mv -f "$RES/../manifest.backup.json" "$RES/manifest.json"
+  }
+  trap restore_extras EXIT
+  for f in SafariExtension/local/*.js; do
+    n=$(basename "$f"); cp "$f" "$RES/$n"
+    sed -i '' "s/^\( *\)\"content.js\"$/\1\"content.js\",\n\1\"$n\"/" "$RES/manifest.json"
+  done
+  echo "▶ Adding local site scripts: $(cd SafariExtension/local && ls *.js | tr '\n' ' ')"
+fi
+
 xcodegen generate
 
 echo "▶ Building (Release, signed)…"

@@ -20,3 +20,6 @@ dist/
 # Signing key backups (shared via iCloud Drive only; never commit)
 *.p12
 *.keychain-db
+
+# Page scripts for this Mac only (see SafariExtension/NOTES.md)
+SafariExtension/local/

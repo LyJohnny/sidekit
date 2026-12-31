@@ -55,7 +55,7 @@ sed -i '' \
 echo "▶ Version $VERSION (build $BUILD)"
 
 # --- 2. Build + notarized DMG --------------------------------------------------
-scripts/build.sh
+PUBLIC_BUILD=1 scripts/build.sh
 scripts/make-dmg.sh
 
 # --- 3. Publish the release first, so the feed never points at a missing file --
