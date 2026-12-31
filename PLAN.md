@@ -1,5 +1,7 @@
 # Capture + — personal macOS capture utility (plan)
 
+*The original plan from July 2026, kept as written. The app is now called Sidekit; see the README.*
+
 Personal menu-bar app for joh. Three features: screen recording (system audio + optional mic),
 region screenshots straight to clipboard, short-lived clipboard history. Runs on two personal
 Macs (Apple Silicon). Not distributed. Researched 2026-07-17 (macOS 26 Tahoe, Xcode 26.6).
