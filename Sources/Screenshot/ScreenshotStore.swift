@@ -5,11 +5,12 @@ import Foundation
 /// timed retention (purge files older than `retentionDays`), and listing recent shots.
 ///
 /// Loosely coupled: takes its directory + retention in the initializer and otherwise derives
-/// sensible defaults. No dependencies on other Capture + modules — the caller (integrator) wires
+/// sensible defaults. No dependencies on other Sidekit modules — the caller (integrator) wires
 /// values from `AppSettings`.
 final class ScreenshotStore {
 
-    /// Folder screenshots are stored in. Defaults to `~/Pictures/Capture + Screenshots`.
+    /// Folder screenshots are stored in. Defaults to `~/Pictures/Sidekit Screenshots`,
+    /// or `Capture + Screenshots` when that already exists.
     /// Reassign to redirect saves (e.g. from settings).
     var directory: URL
 
@@ -27,10 +28,10 @@ final class ScreenshotStore {
         if let directory {
             self.directory = directory
         } else {
-            // ~/Pictures/Capture + Screenshots
             let pictures = fm.urls(for: .picturesDirectory, in: .userDomainMask).first
                 ?? fm.homeDirectoryForCurrentUser.appendingPathComponent("Pictures", isDirectory: true)
-            self.directory = pictures.appendingPathComponent("Capture + Screenshots", isDirectory: true)
+            self.directory = FileOrganizer.defaultFolder(
+                in: pictures, named: "Sidekit Screenshots", formerly: "Capture + Screenshots")
         }
         self.retentionDays = retentionDays
 
@@ -58,7 +59,7 @@ final class ScreenshotStore {
                 try fileManager.copyItem(at: fileURL, to: destination)
                 try? fileManager.removeItem(at: fileURL)
             } catch {
-                NSLog("Capture +: failed to store screenshot at \(destination.path): \(error.localizedDescription)")
+                NSLog("Sidekit: failed to store screenshot at \(destination.path): \(error.localizedDescription)")
                 return nil
             }
         }
@@ -74,7 +75,7 @@ final class ScreenshotStore {
         do {
             try data.write(to: destination)
         } catch {
-            NSLog("Capture +: failed to write screenshot at \(destination.path): \(error.localizedDescription)")
+            NSLog("Sidekit: failed to write screenshot at \(destination.path): \(error.localizedDescription)")
             return nil
         }
         return destination
@@ -144,7 +145,7 @@ final class ScreenshotStore {
             try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
             return true
         } catch {
-            NSLog("Capture +: failed to create screenshot directory at \(directory.path): \(error.localizedDescription)")
+            NSLog("Sidekit: failed to create screenshot directory at \(directory.path): \(error.localizedDescription)")
             return false
         }
     }

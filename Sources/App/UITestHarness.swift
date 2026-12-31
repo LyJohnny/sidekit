@@ -9,7 +9,7 @@ import SwiftUI
 /// needs no Screen Recording permission), and exits — so UI changes can be inspected
 /// without a human at the screen.
 ///
-/// Usage: `CAPTUREPLUS_RENDER=annotation /Applications/Capture +.app/Contents/MacOS/Capture +`
+/// Usage: `CAPTUREPLUS_RENDER=annotation /Applications/Sidekit.app/Contents/MacOS/Sidekit`
 @MainActor
 enum UITestHarness {
     static func run(_ mode: String) {
@@ -26,6 +26,7 @@ enum UITestHarness {
         case "gaintest": runMicGainTest()
         case "micidtest": runMicResolutionTest()
         case "scrolltest": runScrollReverseTest()
+        case "foldertest": runDefaultFolderTest()
         case "autostoptest": runAutoStopTest()
         case "pendingsavetest": runPendingSaveTest()
         case "updatetest": runUpdateTest()
@@ -93,7 +94,7 @@ enum UITestHarness {
     /// proves that check does NOT false-alarm on a healthy recording.
     ///
     /// Needs Screen Recording permission, and must be launched via `open` so macOS
-    /// attributes the capture to Capture + rather than the parent shell.
+    /// attributes the capture to Sidekit rather than the parent shell.
     private static func runRecordingTest() {
         let engine = RecordingEngine()
         let url = FileManager.default.temporaryDirectory
@@ -373,6 +374,72 @@ enum UITestHarness {
             """)
             exit(ok ? 0 : 1)
         }
+    }
+
+    /// Verifies which folders the app uses after the rename from "Capture +", in temp folders
+    /// and a throwaway preferences file there (nothing real is created, moved or deleted):
+    /// a new install gets the new name, an existing "Capture +" folder stays in use together
+    /// with a recording waiting in it, and a folder the user picked always wins.
+    private static func runDefaultFolderTest() {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("captureplus-folders-\(UUID().uuidString)")
+        var lines: [String] = []
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            lines.append("\(name)=\(ok ? "PASS" : "FAIL")\(detail.isEmpty ? "" : " (\(detail))")")
+        }
+        func resolve(_ parent: URL) -> URL {
+            FileOrganizer.defaultFolder(in: parent, named: "Sidekit", formerly: "Capture +")
+        }
+        func parent(_ name: String, folders: [String]) -> URL {
+            let url = root.appendingPathComponent(name)
+            for folder in [""] + folders {
+                try? fm.createDirectory(at: url.appendingPathComponent(folder), withIntermediateDirectories: true)
+            }
+            return url
+        }
+
+        let fresh = resolve(parent("fresh", folders: []))
+        check("newInstall", fresh.lastPathComponent == "Sidekit", fresh.lastPathComponent)
+        check("lookupCreatesNothing", !fm.fileExists(atPath: fresh.path))
+
+        let upgrade = parent("upgrade", folders: ["Capture +/In Progress"])
+        let waiting = upgrade.appendingPathComponent("Capture +/In Progress/waiting.mp4")
+        fm.createFile(atPath: waiting.path, contents: Data("x".utf8))
+        let kept = resolve(upgrade)
+        check("upgradeKeepsFolder", kept.lastPathComponent == "Capture +", kept.lastPathComponent)
+        check("waitingRecordingFound", FileOrganizer.strandedRecordings(
+            in: kept.appendingPathComponent("In Progress")).map(\.lastPathComponent) == ["waiting.mp4"])
+        check("nothingMoved", fm.fileExists(atPath: waiting.path)
+              && !fm.fileExists(atPath: upgrade.appendingPathComponent("Sidekit").path))
+
+        let both = resolve(parent("both", folders: ["Capture +", "Sidekit"]))
+        check("bothKeepsOld", both.lastPathComponent == "Capture +", both.lastPathComponent)
+        let file = parent("file", folders: [])
+        fm.createFile(atPath: file.appendingPathComponent("Capture +").path, contents: Data())
+        check("oldNameIsAFile", resolve(file).lastPathComponent == "Sidekit")
+
+        // Through AppSettings: a picked folder wins; an untouched default follows the rule
+        // above for the real Movies and Pictures folders and is not written to preferences.
+        let suite = root.appendingPathComponent("prefs").path   // a path: no file left in Preferences
+        let defaults = UserDefaults(suiteName: suite)!
+        let untouched = AppSettings(defaults: defaults)
+        let movies = fm.urls(for: .moviesDirectory, in: .userDomainMask)[0]
+        let pictures = fm.urls(for: .picturesDirectory, in: .userDomainMask)[0]
+        check("recordingDefault", untouched.saveDirectoryPath == resolve(movies).path, untouched.saveDirectoryPath)
+        check("screenshotDefault", untouched.screenshotDirectoryPath == FileOrganizer.defaultFolder(
+            in: pictures, named: "Sidekit Screenshots", formerly: "Capture + Screenshots").path,
+              untouched.screenshotDirectoryPath)
+        check("defaultNotStored", defaults.persistentDomain(forName: suite)?["saveDirectoryPath"] == nil)
+        defaults.set("/Volumes/Elsewhere/Clips", forKey: "saveDirectoryPath")
+        check("pickedFolderWins", AppSettings(defaults: defaults).saveDirectoryPath == "/Volumes/Elsewhere/Clips"
+              && defaults.persistentDomain(forName: suite)?["saveDirectoryPath"] != nil)
+        defaults.removePersistentDomain(forName: suite)
+
+        try? fm.removeItem(at: root)
+        let ok = lines.allSatisfy { $0.contains("=PASS") }
+        try? ("folders=\(ok ? "PASS" : "FAIL")\n" + lines.joined(separator: "\n") + "\n")
+            .write(toFile: "/tmp/captureplus-selftest.txt", atomically: true, encoding: .utf8)
+        exit(ok ? 0 : 1)
     }
 
     /// Verifies the mouse scroll-reversal transform on synthetic CGEvents (creating
@@ -926,7 +993,7 @@ enum UITestHarness {
             var items: [ClipItem] = []
             if let shot = ClipItem.image(from: sample) { items.append(shot) }
             items.append(ClipItem(kind: .text("Meeting moved to Thursday, 3:00 PM")))
-            items.append(ClipItem(kind: .text("https://github.com/LyJohnny/capture-plus")))
+            items.append(ClipItem(kind: .text("https://github.com/LyJohnny/sidekit")))
             model.items = items
             let panel = ClipboardHistoryPanel(
                 contentRect: NSRect(x: 0, y: 0, width: 360, height: 460),

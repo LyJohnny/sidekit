@@ -2,14 +2,15 @@ import AVFoundation
 import Foundation
 import AppKit
 
-/// Organizes saved recordings into `~/Movies/Capture +/<YYYY-MM>/Recording <YYYY-MM-DD> at <HH.mm.ss>.<ext>`.
+/// Organizes saved recordings into `~/Movies/Sidekit/<YYYY-MM>/Recording <YYYY-MM-DD> at <HH.mm.ss>.<ext>`.
 ///
 /// Loosely coupled: takes an optional base directory in its initializer and otherwise
-/// derives the default from `FileManager`. No dependencies on other Capture + modules.
+/// derives the default from `FileManager`. No dependencies on other Sidekit modules.
 final class FileOrganizer {
 
     /// Root directory under which month subfolders and recordings are created.
-    /// Defaults to `~/Movies/Capture +`. Reassign to redirect saves (e.g. from settings).
+    /// Defaults to `~/Movies/Sidekit`, or `Capture +` when that already exists.
+    /// Reassign to redirect saves (e.g. from settings).
     var baseDirectory: URL
 
     private let fileManager: FileManager
@@ -27,10 +28,9 @@ final class FileOrganizer {
         if let baseDirectory {
             self.baseDirectory = baseDirectory
         } else {
-            // ~/Movies/Capture +
             let movies = fm.urls(for: .moviesDirectory, in: .userDomainMask).first
                 ?? fm.homeDirectoryForCurrentUser.appendingPathComponent("Movies", isDirectory: true)
-            self.baseDirectory = movies.appendingPathComponent("Capture +", isDirectory: true)
+            self.baseDirectory = Self.defaultFolder(in: movies, named: "Sidekit", formerly: "Capture +")
         }
 
         func makeFormatter(_ format: String) -> DateFormatter {
@@ -42,6 +42,18 @@ final class FileOrganizer {
         self.monthFormatter = makeFormatter("yyyy-MM")
         self.dayFormatter = makeFormatter("yyyy-MM-dd")
         self.timeFormatter = makeFormatter("HH.mm.ss")
+    }
+
+    /// The default save folder inside `parent`. The app was called "Capture +" before 2.1 and
+    /// the default path is never stored, so a folder made under the old name stays in use:
+    /// nothing is moved, and recordings waiting in its "In Progress" folder are still found.
+    static func defaultFolder(in parent: URL, named name: String, formerly oldName: String) -> URL {
+        let old = parent.appendingPathComponent(oldName, isDirectory: true)
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: old.path, isDirectory: &isDirectory), isDirectory.boolValue {
+            return old
+        }
+        return parent.appendingPathComponent(name, isDirectory: true)
     }
 
     /// Returns a collision-free destination URL for a recording captured at `date` with file

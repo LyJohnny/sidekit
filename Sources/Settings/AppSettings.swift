@@ -62,14 +62,15 @@ final class AppSettings: ObservableObject {
                 .urls(for: .moviesDirectory, in: .userDomainMask)
                 .first
                 ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Movies")
-            return movies.appendingPathComponent("Capture +").path
+            return FileOrganizer.defaultFolder(in: movies, named: "Sidekit", formerly: "Capture +").path
         }
         static var screenshotDirectoryPath: String {
             let pictures = FileManager.default
                 .urls(for: .picturesDirectory, in: .userDomainMask)
                 .first
                 ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Pictures")
-            return pictures.appendingPathComponent("Capture + Screenshots").path
+            return FileOrganizer.defaultFolder(
+                in: pictures, named: "Sidekit Screenshots", formerly: "Capture + Screenshots").path
         }
     }
 
@@ -128,7 +129,7 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(lastRecordingSaveDirectoryPath, forKey: Key.lastRecordingSaveDirectoryPath) }
     }
 
-    /// Whether Capture + is registered as a macOS login item.
+    /// Whether Sidekit is registered as a macOS login item.
     /// Setting this drives `SMAppService.mainApp` register/unregister.
     @Published var launchAtLogin: Bool {
         didSet {
@@ -344,7 +345,7 @@ final class AppSettings: ObservableObject {
                 }
             }
         } catch {
-            NSLog("Capture +: failed to \(enabled ? "register" : "unregister") login item: \(error.localizedDescription)")
+            NSLog("Sidekit: failed to \(enabled ? "register" : "unregister") login item: \(error.localizedDescription)")
         }
     }
 
@@ -376,7 +377,7 @@ final class AppSettings: ObservableObject {
             try FileManager.default.createDirectory(at: saveDirectoryURL, withIntermediateDirectories: true)
             return true
         } catch {
-            NSLog("Capture +: failed to create save directory at \(saveDirectoryPath): \(error.localizedDescription)")
+            NSLog("Sidekit: failed to create save directory at \(saveDirectoryPath): \(error.localizedDescription)")
             return false
         }
     }
