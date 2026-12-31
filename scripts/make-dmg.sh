@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Package the built "Capture +.app" into a distributable disk image:
-#   dist/Capture-Plus.dmg  (volume name "Capture +", drag-to-Applications layout)
+# Package the built "Sidekit.app" into a distributable disk image:
+#   dist/Sidekit.dmg  (volume name "Sidekit", drag-to-Applications layout)
 #
 # Prereq: build the app first with scripts/build.sh (this script does not build).
 #
@@ -13,9 +13,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP_NAME="Capture +"
-VOL_NAME="Capture +"
-OUT="dist/Capture-Plus.dmg"
+APP_NAME="Sidekit"
+VOL_NAME="Sidekit"
+OUT="dist/Sidekit.dmg"
 
 # Locate the freshly built app: prefer the Release build product, else the
 # installed copy in /Applications (or ~/Applications).

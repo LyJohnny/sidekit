@@ -20,10 +20,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: scripts/release.sh <version> [title] [notes]}"
-TITLE="${2:-Capture + v$VERSION}"
+TITLE="${2:-Sidekit v$VERSION}"
 NOTES="${3:-}"
-REPO="LyJohnny/capture-plus"
-DMG="dist/Capture-Plus.dmg"
+REPO="LyJohnny/sidekit"
+DMG="dist/Sidekit.dmg"
 
 SPARKLE_VERSION="2.10.0"
 SPARKLE_BIN="$HOME/.sparkle/$SPARKLE_VERSION/bin"
@@ -72,14 +72,18 @@ echo "✓ Released v$VERSION on GitHub"
 # --- 4. Sparkle feed -----------------------------------------------------------
 # generate_appcast works on a folder of archives and keeps the entries of an
 # existing appcast.xml in that folder, so the repo's feed goes in and comes out.
-cp appcast.xml dist/appcast.xml 2>/dev/null || true
+# A fresh folder, not dist: an older image still lying in dist (Capture-Plus.dmg) would
+# get its published entry rewritten to point at this release.
+FEED=$(mktemp -d)
+trap 'rm -rf "$FEED"' EXIT
+cp appcast.xml "$DMG" "$FEED/"
 "$SPARKLE_BIN/generate_appcast" \
   --download-url-prefix "https://github.com/$REPO/releases/download/v$VERSION/" \
   --link "https://github.com/$REPO/releases" \
   --maximum-deltas 0 \
-  dist
-cp dist/appcast.xml appcast.xml
-grep -q "v$VERSION/Capture-Plus.dmg" appcast.xml || { echo "✗ appcast.xml has no entry for v$VERSION"; exit 1; }
+  "$FEED"
+cp "$FEED/appcast.xml" appcast.xml
+grep -q "v$VERSION/Sidekit.dmg" appcast.xml || { echo "✗ appcast.xml has no entry for v$VERSION"; exit 1; }
 git add appcast.xml
 git commit -q -m "Appcast: v$VERSION"
 git push -q origin main
