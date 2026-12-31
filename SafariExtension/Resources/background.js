@@ -1,4 +1,4 @@
-// Capture + Video: background. Settings sync with Capture +, keyboard shortcut actions,
+// Sidekit Video: background. Settings sync with Sidekit, keyboard shortcut actions,
 // window snapping, and relaying messages between frames of a tab.
 importScripts("shared.js");
 
@@ -19,8 +19,8 @@ const CYCLES = {
     right: ["right-half", "right-third", "right-two-thirds"]
 };
 
-// ---------- settings: Capture + (via the native extension) is the source of truth ----------
-// Stored in Capture +'s preferences as safariVideo.<name>; mirrored into storage.local so
+// ---------- settings: Sidekit (via the native extension) is the source of truth ----------
+// Stored in Sidekit's preferences as safariVideo.<name>; mirrored into storage.local so
 // content scripts read them instantly.
 const NATIVE_KEYS = ["mode", "toasts", "color", "shortcuts"];
 let lastRefresh = 0;
@@ -37,7 +37,7 @@ async function refreshSettings(force = false) {
         const { settings } = await browser.storage.local.get("settings");
         if (JSON.stringify(settings) !== JSON.stringify(merged)) await browser.storage.local.set({ settings: merged });
     } catch (e) {
-        console.warn("[Capture + Video] couldn't read Capture + settings", e);
+        console.warn("[Sidekit Video] couldn't read Sidekit settings", e);
     }
 }
 
@@ -46,7 +46,7 @@ async function currentSettings() {
     return cpxvMerge(settings);
 }
 
-// A change made from the popup or a shortcut: save here and in Capture +.
+// A change made from the popup or a shortcut: save here and in Sidekit.
 async function updateSettings(partial) {
     const settings = { ...(await currentSettings()), ...partial };
     await browser.storage.local.set({ settings });
@@ -125,7 +125,7 @@ async function toggleMode(tab) {
     return { mode };
 }
 
-// Split full screen: fill the window with the video, then have Capture + put Safari into
+// Split full screen: fill the window with the video, then have Sidekit put Safari into
 // macOS full screen on one half (Window > Full Screen Tile), which hides the tabs,
 // toolbar and menu bar. Pressing it again (or Esc) goes back to a normal window.
 // Safari reports a full-screen window as "normal", so the split tab of each window is
@@ -261,7 +261,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
             // this answers); the answer also tells keys.js its link to the extension works.
             if ((msg.top && PAGE_ACTIONS.includes(msg.action)) || FRAME_ACTIONS.includes(msg.action)) return Promise.resolve({ ok: true });
             const run = SHORTCUT_ACTIONS[msg.action];
-            if (run) run(sender.tab).catch((e) => console.warn("[Capture + Video]", msg.action, e));
+            if (run) run(sender.tab).catch((e) => console.warn("[Sidekit Video]", msg.action, e));
             return Promise.resolve({ ok: !!run });   // keys.js reads "no answer" as a stale page script
         }
         case "refresh-settings": return reply(refreshSettings(!!msg.force).then(() => ({})));

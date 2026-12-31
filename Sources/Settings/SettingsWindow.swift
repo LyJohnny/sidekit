@@ -64,7 +64,7 @@ struct SettingsView: View {
                 )
                 PermissionRow(
                     title: "Launch at Login",
-                    subtitle: "Keep Capture + running whenever you log in.",
+                    subtitle: "Keep Sidekit running whenever you log in.",
                     state: permissions.launchAtLoginState,
                     actionTitle: permissions.launchAtLogin ? "Turn Off" : "Turn On",
                     action: permissions.toggleLaunchAtLogin
@@ -315,7 +315,7 @@ struct SettingsView: View {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
         panel.prompt = "Choose"
-        panel.message = "Choose where Capture + saves recordings"
+        panel.message = "Choose where Sidekit saves recordings"
         panel.directoryURL = settings.saveDirectoryURL
         if panel.runModal() == .OK, let url = panel.url {
             settings.saveDirectoryPath = url.path
@@ -329,7 +329,7 @@ struct SettingsView: View {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
         panel.prompt = "Choose"
-        panel.message = "Choose where Capture + saves screenshots"
+        panel.message = "Choose where Sidekit saves screenshots"
         panel.directoryURL = settings.screenshotDirectoryURL
         if panel.runModal() == .OK, let url = panel.url {
             settings.screenshotDirectoryPath = url.path
@@ -460,7 +460,7 @@ final class SettingsWindowController: NSWindowController {
     convenience init() {
         let hosting = NSHostingController(rootView: SettingsView())
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Capture + Settings"
+        window.title = "Sidekit Settings"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false
 

@@ -5,7 +5,7 @@ import ServiceManagement
 
 // MARK: - Onboarding checklist view
 
-/// First-launch checklist that walks the user through the four things Capture +
+/// First-launch checklist that walks the user through the four things Sidekit
 /// needs per Mac: Screen Recording, Microphone (optional), Clipboard
 /// "Always Allow" (Tahoe), and Launch at Login.
 ///
@@ -83,7 +83,7 @@ struct OnboardingView: View {
                 .font(.system(size: 30, weight: .regular))
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Welcome to Capture +")
+                Text("Welcome to Sidekit")
                     .font(.title2).bold()
                 Text("Grant a few permissions and you\u{2019}re set.")
                     .font(.subheadline)
@@ -255,7 +255,7 @@ final class OnboardingModel: ObservableObject {
                 try SMAppService.mainApp.register()
             }
         } catch {
-            NSLog("Capture +: launch-at-login toggle failed: \(error)")
+            NSLog("Sidekit: launch-at-login toggle failed: \(error)")
         }
         refresh()
     }
@@ -293,7 +293,7 @@ final class OnboardingWindowController {
         let hosting = NSHostingController(rootView: root)
 
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Capture + Setup"
+        window.title = "Sidekit Setup"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()

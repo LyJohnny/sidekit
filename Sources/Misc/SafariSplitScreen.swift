@@ -4,8 +4,8 @@ import ApplicationServices
 /// Puts Safari's front window into macOS split full screen (Window › Full Screen Tile ›
 /// Left/Right of Screen), or takes it out of full screen, by pressing Safari's own menu
 /// items through Accessibility. Safari extensions can't do this themselves, so the
-/// "Capture + Video" extension asks for it via captureplus://split?side=left|right|off.
-/// In full screen macOS hides the menu bar; Capture + also turns off Safari's
+/// "Sidekit Video" extension asks for it via captureplus://split?side=left|right|off.
+/// In full screen macOS hides the menu bar; Sidekit also turns off Safari's
 /// View › Always Show Toolbar in Full Screen (and turns it back on when leaving), so
 /// the extension's fill-window video takes the whole half of the screen.
 @MainActor
@@ -15,7 +15,7 @@ enum SafariSplitScreen {
     private static let safariID = "com.apple.Safari"
     private static let toolbarItem = ["View", "Always Show Toolbar in Full Screen"]
     /// What the option was when the split started (restored when it ends), and what it is
-    /// now as far as Capture + knows (the menu's check mark lags right after a press).
+    /// now as far as Sidekit knows (the menu's check mark lags right after a press).
     private static let toolbarOriginalKey = "safariVideo.toolbarOriginal"
     private static let toolbarShownKey = "safariVideo.toolbarShown"
     private static var lastToolbarPress = Date.distantPast
@@ -39,7 +39,7 @@ enum SafariSplitScreen {
         }
     }
 
-    /// Capture + quit or restarted (an update) during a split: the split was left marked
+    /// Sidekit quit or restarted (an update) during a split: the split was left marked
     /// active with nothing watching it, so the next ⌘⇧← could do nothing. Watch it again if
     /// Safari is still in full screen; otherwise end it and put the toolbar setting back.
     static func resumeAfterLaunch() {
@@ -64,7 +64,7 @@ enum SafariSplitScreen {
     }
 
     /// Menu bar › Reset Safari Windows: undo whatever a split left behind. Ends the split,
-    /// turns the full-screen toolbar back on (or to the user's own setting, if Capture + saved
+    /// turns the full-screen toolbar back on (or to the user's own setting, if Sidekit saved
     /// it), takes every Safari window out of full screen and the Dock, and moves any window
     /// that's off every screen back onto the main one. `done` gets a one-line summary.
     static func resetSafari(done: @escaping @MainActor (String) -> Void) {
@@ -156,7 +156,7 @@ enum SafariSplitScreen {
     }
 
     /// Switching tabs while split: the video tab hides the toolbar, other tabs show it.
-    /// Only while Capture + is watching a split: the extension can think a tab is still split
+    /// Only while Sidekit is watching a split: the extension can think a tab is still split
     /// after macOS ended it, and a tab switch then hid the toolbar in every full-screen window
     /// with nothing to bring it back (no search field, no new tab).
     static func handleToolbar(_ url: URL) {
@@ -175,7 +175,7 @@ enum SafariSplitScreen {
             let name = side == .left ? "Left of Screen" : "Right of Screen"
             guard let item = find(app, path: ["Window", "Full Screen Tile", name]),
                   AXUIElementPerformAction(item, kAXPressAction as CFString) == .success else {
-                NSLog("Capture +: couldn't press Safari's Window › Full Screen Tile › \(name)")
+                NSLog("Sidekit: couldn't press Safari's Window › Full Screen Tile › \(name)")
                 return
             }
             SplitDividerMenu.shared.start()
@@ -210,11 +210,11 @@ enum SafariSplitScreen {
     // MARK: - Noticing a split that macOS ended
 
     /// "safariVideo.splitActive" tells the extension (via its native handler) whether
-    /// Capture + still has Safari split, so it can drop a split that macOS ended itself.
+    /// Sidekit still has Safari split, so it can drop a split that macOS ended itself.
     private static let splitActiveKey = "safariVideo.splitActive"
     private static var watcher: Timer?
 
-    /// macOS can end the split without Capture + (Esc in the window picker, the green
+    /// macOS can end the split without Sidekit (Esc in the window picker, the green
     /// button, ⌃⌘F). Check the split window ten times a second; once it is out of full
     /// screen, put the toolbar setting back and mark the split inactive.
     private static func watch(_ app: AXUIElement) {
@@ -391,7 +391,7 @@ enum SafariSplitScreen {
 
     /// Turns View › Always Show Toolbar in Full Screen off (hidden) or on. Reads Safari's
     /// real setting (its check mark) rather than trusting a saved flag, which could drift,
-    /// e.g. when Capture + quit mid-split. The mark is only trustworthy in full screen and
+    /// e.g. when Sidekit quit mid-split. The mark is only trustworthy in full screen and
     /// lags about a second behind a press, so then the last known state is used instead.
     /// Returns false when the menu couldn't be reached (mid-animation), to retry later.
     @discardableResult
@@ -411,7 +411,7 @@ enum SafariSplitScreen {
 
     /// At the start of a split (in full screen, nothing pressed yet): note the user's setting.
     /// A setting still saved from a split whose restore never landed is kept: the toolbar is
-    /// hidden now only because Capture + hid it.
+    /// hidden now only because Sidekit hid it.
     private static func rememberToolbar(_ app: AXUIElement) {
         guard let item = find(app, path: toolbarItem) else { return }
         let defaults = UserDefaults.standard
@@ -509,8 +509,8 @@ enum SafariSplitScreen {
 
     // MARK: - Accessibility helpers
 
-    /// These calls run on Capture +'s main thread. By default each waits up to 6 s for an
-    /// unresponsive Safari, which froze Capture + (recording included); 1 s is plenty.
+    /// These calls run on Sidekit's main thread. By default each waits up to 6 s for an
+    /// unresponsive Safari, which froze Sidekit (recording included); 1 s is plenty.
     private static var waitsLimited = false
     private static func limitWaits() {
         guard !waitsLimited else { return }

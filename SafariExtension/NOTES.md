@@ -1,4 +1,4 @@
-# Capture + Video (Safari extension): gotchas
+# Sidekit Video (Safari extension): gotchas
 
 Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events and screenshots.
 
@@ -26,27 +26,27 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
 - **The toolbar setting is Safari-wide.** View › Always Show Toolbar in Full Screen applies
   to every Safari window, including a Safari window picked for the other half. Its menu
   check mark reads reliably only while a window is in full screen, and can lag about 1 s
-  behind a press. Capture + reads the real check mark each time (in full screen, and
+  behind a press. Sidekit reads the real check mark each time (in full screen, and
   not within 1.5 s of its own press) instead of trusting a saved flag. A flag-only
-  version drifted when Capture + was restarted mid-split: the setting stayed off while
+  version drifted when Sidekit was restarted mid-split: the setting stayed off while
   the flag said on, so "show toolbar" did nothing. The user's setting is saved at split
   start (`safariVideo.toolbarOriginal`) and put back at the end.
   A change takes effect in the window that's key at that moment, and other windows keep
-  their current look. So when a Safari window is picked for the other half, Capture +
+  their current look. So when a Safari window is picked for the other half, Sidekit
   focuses it, shows the toolbar, then refocuses the video and hides it (`showToolbar`). Since
   2026-11-27 that runs only when the focus stayed on the video; normally macOS focuses the picked
   window, so the toolbar is shown there directly and the focus is left alone.
   The browsing window keeps its toolbar. After that the toolbar follows focus (`followFocus`).
 - **Testing with posted key events:** release the modifiers with `flagsChanged` events.
   Otherwise macOS thinks ⇧/⌘ are still held, which puts animations in slow motion and
-  stalls Capture +'s "wait for keys up" for 2 s (it looked like 3 s of lag).
+  stalls Sidekit's "wait for keys up" for 2 s (it looked like 3 s of lag).
 - **macOS can end the split itself.** This happens with the green button, ⌃⌘F, or Esc in
-  the window picker. Capture + polls the split window (`SafariSplitScreen.watch`) and
+  the window picker. Sidekit polls the split window (`SafariSplitScreen.watch`) and
   clears `safariVideo.splitActive`. The page re-checks on resize (`check-split`).
 - **Close the popup before tiling.** Window › Full Screen Tile acts on whatever has focus.
   If it's pressed while the extension popup is still open, Safari goes full screen across
   the whole display instead of one half. The popup's Left/Right buttons send the request
-  and close themselves right away. (An old fixed 0.25 s delay in Capture + used to hide
+  and close themselves right away. (An old fixed 0.25 s delay in Sidekit used to hide
   this; removing it to cut lag brought it back.)
 - **The window picker owns the keyboard.** While macOS shows "pick a window for the other
   half", page shortcuts don't arrive, and Esc is sometimes ignored. Click the video, then Esc.
@@ -80,14 +80,14 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
   every video everywhere opened zoomed. Now `content.js` keeps it in `sessionStorage` (per tab,
   survives the page reloading itself) and passes it to embedded players by `postMessage`.
   ⌘U and ⇧⌘U (Zoom/Stretch) run in the page like split, so they work when Safari drops
-  background-to-page messages; Zoom/Stretch is still saved in Capture +.
+  background-to-page messages; Zoom/Stretch is still saved in Sidekit.
 - **Speed and stuck-state fixes (1.43, from a code review on 2026-11-27).**
   - The split watcher reads Safari's toolbar check mark once, about 1.2 s after hiding it. It used
     to read it every 0.1 s for the whole split (a full menu walk each time), and that re-hid a
     toolbar shown on purpose (another tab in the split window, or the divider menu).
   - It looks for a Safari window on the other half every tick for 10 s, then once a second.
   - A failed Accessibility read ends the split only if the window is gone or reads fail for 1 s
-    in a row. Waits for an unresponsive Safari are capped at 1 s (the default 6 s froze Capture +).
+    in a row. Waits for an unresponsive Safari are capped at 1 s (the default 6 s froze Sidekit).
   - Restoring the user's "Always Show Toolbar" setting retries for 3 s. A setting still saved from
     a restore that never landed is no longer overwritten by the next split.
   - The Option-scroll wheel listener (which can cancel scrolling) is added only while a video is
@@ -97,11 +97,11 @@ Verified in real Safari (macOS 26) on 2026-11-27, by driving it with key events 
     reach the extension (after a rebuild without a version bump, the dead copy used to keep it).
   - Fill off passes between the page and an embedded player by `postMessage`, both ways, so Esc
     inside the player clears the page too, even when the background can't reach the page.
-  - A second split key within 1.5 s of a split is ignored (Capture + is still waiting for ⌘⇧
+  - A second split key within 1.5 s of a split is ignored (Sidekit is still waiting for ⌘⇧
     to be let go, and it used to undo the first).
 - **The toolbar got stuck hidden outside a split (fixed 2026-11-29).** If macOS ended the split
   without the extension noticing (fill already off, so no resize check), the tab stayed in
   `splitTabs`, and every tab switch in that window still sent `captureplus://toolbar`. Switching
   to the old video tab turned "Always Show Toolbar in Full Screen" off for good, so full-screen
-  Safari had no search field or new-tab button. Now Capture + ignores toolbar requests unless
-  it's watching a split, and the background drops a split tab that Capture + says is over.
+  Safari had no search field or new-tab button. Now Sidekit ignores toolbar requests unless
+  it's watching a split, and the background drops a split tab that Sidekit says is over.

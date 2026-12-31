@@ -16,7 +16,7 @@ import AppKit
 /// crop, rotate) registers its own inverse on the window's undo manager, so
 /// multi-level Cmd-Z/Cmd-Shift-Z walks the whole history.
 ///
-/// Loosely coupled: no dependencies on other Capture + modules. The owning window
+/// Loosely coupled: no dependencies on other Sidekit modules. The owning window
 /// controller sets the tool + current style via `tool`/`setStrokeColor(_:)` etc.,
 /// and calls `undo()`, `redo()`, `clearAll()`, `beginCrop()`, `rotateLeft()`,
 /// `flattenedImage()`, and so on.

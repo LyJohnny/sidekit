@@ -1,11 +1,11 @@
-// Keyboard shortcuts set in Capture +. Runs at document_start so this capture listener is
+// Keyboard shortcuts set in Sidekit. Runs at document_start so this capture listener is
 // registered before the page's own scripts: YouTube catches arrow keys (seek) in its own
 // early listener and stops them, which used to swallow ⌘⇧← / ⌘⇧→ before content.js saw them.
 (() => {
     if (window.__cpxvKeys) return;
     window.__cpxvKeys = true;
 
-    // After Capture + is updated, Safari keeps the old copy of these scripts in tabs that were
+    // After Sidekit is updated, Safari keeps the old copy of these scripts in tabs that were
     // already open, even across a reload, next to the new copy. The old copy can't reach the
     // extension any more but still caught the key and stopped it, so shortcuts did nothing.
     // So the newest copy on the page owns the keyboard, and the others stay out of the way.
@@ -80,11 +80,11 @@
         try { again = sessionStorage.getItem(RETRY) === action; } catch { }
         try { sessionStorage.removeItem(RETRY); } catch { }
         if (again) {
-            note("Capture + isn't responding · quit and reopen Safari (⌘Q)");
+            note("Sidekit isn't responding · quit and reopen Safari (⌘Q)");
             return;
         }
         try { sessionStorage.setItem(RETRY, action); } catch { }
-        note("Capture + was updated · reloading this page…");
+        note("Sidekit was updated · reloading this page…");
         setTimeout(() => location.reload(), 700);
     }
     // After that reload: run the shortcut once the page (and its video) has loaded.

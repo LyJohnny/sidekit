@@ -1,8 +1,8 @@
 import AppKit
 
 /// While Safari is in split full screen, a click (not a drag) on the divider between the
-/// two halves opens a small Capture + menu: crop, Zoom/Stretch, toolbar, exit. The
-/// divider belongs to macOS, so Capture + only watches for clicks on it and can't block
+/// two halves opens a small Sidekit menu: crop, Zoom/Stretch, toolbar, exit. The
+/// divider belongs to macOS, so Sidekit only watches for clicks on it and can't block
 /// them; dragging it still resizes the halves.
 @MainActor
 final class SplitDividerMenu: NSObject {

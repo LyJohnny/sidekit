@@ -1,6 +1,6 @@
 //
 //  RecordingWriter.swift
-//  Capture + — crash-safe recording sink
+//  Sidekit — crash-safe recording sink
 //
 //  Writes one capture stream's sample buffers into one .mp4 using our own
 //  AVAssetWriter, replacing macOS 15's `SCRecordingOutput` convenience API.
@@ -297,7 +297,7 @@ final class RecordingWriter: NSObject, @unchecked Sendable {
         await writer.finishWriting()
 
         if droppedAudioChunks > 0 {
-            NSLog("Capture +: %d audio chunk(s) dropped during recording (writer busy) — %@",
+            NSLog("Sidekit: %d audio chunk(s) dropped during recording (writer busy) — %@",
                   droppedAudioChunks, url.lastPathComponent)
         }
         if writer.status == .failed {

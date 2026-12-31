@@ -2,7 +2,7 @@ import AppKit
 
 /// Builds and installs the app's main menu.
 ///
-/// Capture + is an accessory (`LSUIElement`) app, so this menu never appears in the
+/// Sidekit is an accessory (`LSUIElement`) app, so this menu never appears in the
 /// system menu bar — but its **key equivalents** are what make the standard
 /// text-editing shortcuts (Cmd-A/C/X/V/Z, etc.) work inside any focused text
 /// field (annotation text box, settings fields). Without a main menu, AppKit has
@@ -29,7 +29,7 @@ enum MainMenu {
     /// Wires `NSApp.windowsMenu` as a side effect so AppKit manages the window list.
     static func build() -> NSMenu {
         let mainMenu = NSMenu()
-        let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Capture +"
+        let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Sidekit"
 
         mainMenu.addItem(applicationMenuItem(appName: appName))
         mainMenu.addItem(editMenuItem())
@@ -61,7 +61,7 @@ enum MainMenu {
     /// target, but MainMenu is built before the settings-window owner exists — so it's
     /// left target-less and wired up post-launch by tag (`settingsMenuItemTag`). The
     /// key equivalent lives here (in `NSApp.mainMenu`) so ⌘, opens Settings from any
-    /// focused Capture + window.
+    /// focused Sidekit window.
     private static func settingsItem() -> NSMenuItem {
         let mi = item("Settings…", Selector(("openSettingsMenu:")), key: ",")
         mi.tag = settingsMenuItemTag

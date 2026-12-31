@@ -1,6 +1,6 @@
 //
 //  RecordingTargetPicker.swift
-//  Capture + — Feature 3: Screen recording
+//  Sidekit — Feature 3: Screen recording
 //
 //  Window chooser. Given a list of shareable `SCWindow`s (gathered by the
 //  integrator), presents a titled window with a scrollable SwiftUI list so the

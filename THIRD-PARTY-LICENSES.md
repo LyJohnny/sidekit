@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-Capture + bundles the following third-party open-source software. Their license
+Sidekit bundles the following third-party open-source software. Their license
 terms are reproduced below, as required for redistribution.
 
 ---

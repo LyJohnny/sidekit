@@ -17,7 +17,7 @@ enum SavePanelHelper {
     /// returned URL (`url.deletingLastPathComponent()`).
     ///
     /// - Parameters:
-    ///   - suggestedName: pre-filled file name (with extension, e.g. `Capture + 2026-07-17.png`).
+    ///   - suggestedName: pre-filled file name (with extension, e.g. `Sidekit 2026-07-17.png`).
     ///   - allowedType: restricts the panel's content types (e.g. `.png`, `.mpeg4Movie`); `nil` allows any.
     ///   - defaultDirectory: directory the panel opens in; falls back to the system default if `nil` or missing.
     ///   - window: if provided, the panel is shown as a sheet on that window; otherwise it runs app-modal.

@@ -81,7 +81,7 @@ final class MenuBarController: NSObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
             button.image = NSImage(systemSymbolName: "camera.viewfinder",
-                                   accessibilityDescription: "Capture +")
+                                   accessibilityDescription: "Sidekit")
         }
         let menu = buildMenu()
         menu.delegate = self
@@ -95,7 +95,7 @@ final class MenuBarController: NSObject {
 
     /// Point the application menu's "Settings…" item (⌘,) at us. `MainMenu` builds
     /// that item target-less because it's constructed before this controller exists;
-    /// we resolve it by tag now so ⌘, opens Settings from any Capture + window.
+    /// we resolve it by tag now so ⌘, opens Settings from any Sidekit window.
     private func wireSettingsMenuShortcut() {
         guard let appMenu = NSApp.mainMenu?.items.first?.submenu,
               let settingsItem = appMenu.item(withTag: MainMenu.settingsMenuItemTag) else { return }
@@ -166,7 +166,7 @@ final class MenuBarController: NSObject {
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
 
-        let header = NSMenuItem(title: "Capture +", action: nil, keyEquivalent: "")
+        let header = NSMenuItem(title: "Sidekit", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
         menu.addItem(.separator())
@@ -209,7 +209,7 @@ final class MenuBarController: NSObject {
         menu.addItem(update)
 
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Capture +",
+        menu.addItem(NSMenuItem(title: "Quit Sidekit",
                                 action: #selector(NSApplication.terminate(_:)),
                                 keyEquivalent: "q"))
         return menu
@@ -304,10 +304,10 @@ final class MenuBarController: NSObject {
         SafariSplitScreen.resetSafari { [weak self] summary in self?.notifier.notify("Safari reset", summary) }
     }
 
-    /// Opens Safari's Extensions settings with "Capture + Video" selected, where it's turned on.
+    /// Opens Safari's Extensions settings with "Sidekit Video" selected, where it's turned on.
     @objc private func openSafariExtensionMenu(_ sender: Any?) {
         SFSafariApplication.showPreferencesForExtension(withIdentifier: "com.joh.captureplus.SafariExtension") { error in
-            if let error { NSLog("Capture +: couldn't open Safari extension settings: \(error)") }
+            if let error { NSLog("Sidekit: couldn't open Safari extension settings: \(error)") }
         }
     }
 
@@ -352,7 +352,7 @@ final class MenuBarController: NSObject {
     /// Write `image` to a throwaway temp PNG and return its URL.
     private func tempPNG(_ image: NSImage) -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Capture +-\(UUID().uuidString).png")
+            .appendingPathComponent("Sidekit-\(UUID().uuidString).png")
         if let data = Self.pngData(from: image) { try? data.write(to: url) }
         return url
     }
@@ -1015,7 +1015,7 @@ final class MenuBarController: NSObject {
     // MARK: - Error surface
     private func presentError(_ error: Error) {
         let alert = NSAlert()
-        alert.messageText = "Capture +"
+        alert.messageText = "Sidekit"
         alert.informativeText = error.localizedDescription
         alert.alertStyle = .warning
         alert.addButton(withTitle: "OK")
@@ -1140,7 +1140,7 @@ final class RecordingNotifier: NSObject, UNUserNotificationCenterDelegate {
         center.add(request, withCompletionHandler: nil)
     }
 
-    // Show a banner even while Capture + is frontmost.
+    // Show a banner even while Sidekit is frontmost.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,

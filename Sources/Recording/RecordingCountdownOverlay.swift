@@ -1,6 +1,6 @@
 //
 //  RecordingCountdownOverlay.swift
-//  Capture + — Feature 3: Screen recording
+//  Sidekit — Feature 3: Screen recording
 //
 //  A translucent 3-2-1 countdown shown centered on a screen BEFORE recording
 //  begins. Recording starts only once the overlay clears, so the countdown

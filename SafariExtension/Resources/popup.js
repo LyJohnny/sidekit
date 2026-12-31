@@ -37,7 +37,7 @@ function render(settings) {
     $("toasts").title = settings.toasts ? "On-page notifications: On" : "On-page notifications: Off";
     $("crop-key").textContent = cpxvShortcutLabel(settings.shortcuts.crop);
     $("crop-key").title = `Crop on/off: ${cpxvShortcutLabel(settings.shortcuts.crop)} · Zoom/Stretch: `
-        + `${cpxvShortcutLabel(settings.shortcuts.mode)}. Change them in Capture +.`;
+        + `${cpxvShortcutLabel(settings.shortcuts.mode)}. Change them in Sidekit.`;
     for (const k of document.querySelectorAll("[data-key]")) k.textContent = cpxvShortcutLabel(settings.shortcuts[k.dataset.key]);
     document.documentElement.style.setProperty("--accent", CPXV_COLORS[settings.color] || CPXV_COLORS[4]);
 }

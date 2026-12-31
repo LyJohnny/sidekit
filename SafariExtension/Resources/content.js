@@ -1,4 +1,4 @@
-// Capture + Video: content script (runs in every frame, after shared.js).
+// Sidekit Video: content script (runs in every frame, after shared.js).
 //
 // Fill window: the page's video player is pinned over the whole browser viewport and
 // everything else on the page is hidden, so the Safari window itself becomes the player
@@ -91,7 +91,7 @@ video.${C.stretch} { object-fit: fill !important; }
         (document.head || document.documentElement).appendChild(s);
     }
 
-    // ---------- toast (top right, in the notification color picked in Capture +) ----------
+    // ---------- toast (top right, in the notification color picked in Sidekit) ----------
     let toastTimer = null;
     function toast(text, ms = 2200, always = false) {
         if (!settings.toasts && !always) return;
@@ -245,7 +245,7 @@ video.${C.stretch} { object-fit: fill !important; }
     }
 
     // Ask whether this tab's split is still on; if macOS ended it, drop the fill here.
-    // Capture + checks the window ten times a second, so ask again once if it's still "on".
+    // Sidekit checks the window ten times a second, so ask again once if it's still "on".
     function checkSplit(retry) {
         browser.runtime.sendMessage({ type: "check-split" }).then((r) => {
             if (r && r.split === "gone") exitFill();
@@ -255,7 +255,7 @@ video.${C.stretch} { object-fit: fill !important; }
 
     // Shortcuts (from keys.js, after the extension answered): done here in the page, so they
     // don't depend on messages from the background, which Safari can drop after an update.
-    // A second press before Capture + has tiled the window (it waits for ⌘⇧ to be let go)
+    // A second press before Sidekit has tiled the window (it waits for ⌘⇧ to be let go)
     // would undo the first, so presses within 1.5 s of a split are ignored.
     let splitSentAt = 0;
     async function pageSplit(side) {
@@ -274,7 +274,7 @@ video.${C.stretch} { object-fit: fill !important; }
         if (e.detail === "mode") {
             const mode = settings.mode === "stretch" ? "zoom" : "stretch";
             setMode(mode);
-            browser.runtime.sendMessage({ type: "set-settings", values: { mode } }).catch(() => { });   // saved in Capture +
+            browser.runtime.sendMessage({ type: "set-settings", values: { mode } }).catch(() => { });   // saved in Sidekit
             toast(mode === "stretch" ? "Stretch Mode" : "Zoom Mode");
             return;
         }
@@ -459,7 +459,7 @@ video.${C.stretch} { object-fit: fill !important; }
     // From keys.js when the extension can't be reached: shown even with notifications off.
     document.addEventListener("cpxv-toast", (e) => { if (IS_TOP && mine()) toast(String(e.detail), 4000, true); });
 
-    // Pick up changes made in Capture + when coming back to Safari.
+    // Pick up changes made in Sidekit when coming back to Safari.
     window.addEventListener("focus", () => browser.runtime.sendMessage({ type: "refresh-settings" }).catch(() => { }));
 
     // A real window resize while filled may be macOS ending split full screen on its own

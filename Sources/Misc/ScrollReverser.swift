@@ -1,6 +1,6 @@
 //
 //  ScrollReverser.swift
-//  Capture + — Misc: Windows-style scrolling for mice
+//  Sidekit — Misc: Windows-style scrolling for mice
 //
 //  macOS couples "natural scrolling" across trackpad AND mice (still true on
 //  macOS 26): turning it off for a mouse also flips the trackpad. This restores
@@ -14,7 +14,7 @@
 //   - continuous scrolls WITHOUT gesture phases (smooth wheels)  → mouse
 //   - continuous scrolls WITH gesture/momentum phases            → trackpad
 //
-//  Modifying input events system-wide requires the user to grant Capture +
+//  Modifying input events system-wide requires the user to grant Sidekit
 //  Accessibility permission (one-time, System Settings → Privacy & Security →
 //  Accessibility).
 //

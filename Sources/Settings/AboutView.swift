@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// A compact "About Capture +" block: app icon, name, version/build, tagline, and a
+/// A compact "About Sidekit" block: app icon, name, version/build, tagline, and a
 /// short summary of what the app does. Designed to sit as the first `Section`
 /// inside the grouped settings `Form`, so it returns a `Section` from its body.
 struct AboutView: View {
@@ -20,6 +20,8 @@ struct AboutView: View {
         "Screenshot snippets",
         "Screen recording with system audio",
         "Clipboard history",
+        "Windows-style scrolling for a mouse, trackpad untouched",
+        "Safari videos: fill the window, crop black bars, split full screen",
     ]
 
     var body: some View {
@@ -27,12 +29,12 @@ struct AboutView: View {
             HStack(alignment: .top, spacing: 14) {
                 icon
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Capture +")
+                    Text("Sidekit")
                         .font(.title2.weight(.semibold))
                     Text("Version \(shortVersion) (\(build))")
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                    Text("Snips, recordings, and clipboard history from the menu bar.")
+                    Text("Screen capture, clipboard history, mouse scrolling and Safari video tools in the menu bar.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -2,8 +2,8 @@ import AppKit
 import SafariServices
 
 /// Native side of the Safari extension. The extension's settings (crop mode,
-/// notifications, color, keyboard shortcuts) live in Capture +'s own preferences as
-/// `safariVideo.*`, edited in Capture + Settings; the extension reads and writes them
+/// notifications, color, keyboard shortcuts) live in Sidekit's own preferences as
+/// `safariVideo.*`, edited in Sidekit Settings; the extension reads and writes them
 /// through these messages. The sandbox exception in SafariExtension.entitlements allows
 /// access to that one preferences domain.
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
@@ -23,20 +23,20 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 if let value = CFPreferencesCopyAppValue(key as CFString, domain) { values[key] = value }
             }
             reply["settings"] = values
-            // Lets Capture + Settings show that the extension is connected.
+            // Lets Sidekit Settings show that the extension is connected.
             set("safariVideo.lastSeen", Date().timeIntervalSince1970)
         case "set-settings":
             for (key, value) in message["values"] as? [String: Any] ?? [:] where keys.contains(key) {
                 set(key, value)
             }
-        case "split-state":   // false once Capture + has seen the split end, however it ended
+        case "split-state":   // false once Sidekit has seen the split end, however it ended
             CFPreferencesAppSynchronize(domain)
             reply["active"] = CFPreferencesCopyAppValue("safariVideo.splitActive" as CFString, domain) as? Bool ?? false
         case "open-settings":
             if let url = URL(string: "captureplus://settings") { NSWorkspace.shared.open(url) }
-        case "split":   // Capture + presses Safari's Window › Full Screen Tile menu (needs Accessibility)
+        case "split":   // Sidekit presses Safari's Window › Full Screen Tile menu (needs Accessibility)
             openInBackground("captureplus://split?side=\(message["side"] as? String ?? "off")")
-        case "toolbar": // Capture + toggles Safari's View › Always Show Toolbar in Full Screen
+        case "toolbar": // Sidekit toggles Safari's View › Always Show Toolbar in Full Screen
             openInBackground("captureplus://toolbar?hidden=\((message["hidden"] as? Bool ?? false) ? 1 : 0)")
         default:
             break

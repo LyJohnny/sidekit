@@ -2,7 +2,7 @@ import AppKit
 import AVFoundation
 import CoreGraphics
 
-/// Central helper for the OS permissions Capture + needs: Screen Recording (TCC),
+/// Central helper for the OS permissions Sidekit needs: Screen Recording (TCC),
 /// Microphone, and macOS 26 (Tahoe) pasteboard "Always Allow" guidance.
 ///
 /// Pure helper — owns no state beyond what the OS already tracks. UI code
@@ -14,7 +14,7 @@ final class PermissionsManager {
 
     // MARK: - Screen Recording (TCC)
 
-    /// True if Capture + already has Screen Recording permission. Does NOT prompt.
+    /// True if Sidekit already has Screen Recording permission. Does NOT prompt.
     var hasScreenRecordingPermission: Bool {
         CGPreflightScreenCaptureAccess()
     }
@@ -72,7 +72,7 @@ final class PermissionsManager {
 
     // MARK: - Pasteboard access ("Paste from Other Apps", macOS 15.4+)
 
-    /// How the OS currently gates Capture +'s programmatic pasteboard reads.
+    /// How the OS currently gates Sidekit's programmatic pasteboard reads.
     /// Backed by `NSPasteboard.accessBehavior` (macOS 15.4+).
     ///
     /// Important: the per-read privacy *prompt* is a developer preview that is
@@ -117,11 +117,11 @@ final class PermissionsManager {
             return "Clipboard access is allowed \u{2014} nothing to do."
         case .ask, .unknown:
             return "No action needed. macOS normally won\u{2019}t prompt for this. "
-                + "If you ever see repeated \u{201C}Allow Paste\u{201D} prompts, set Capture + to "
+                + "If you ever see repeated \u{201C}Allow Paste\u{201D} prompts, set Sidekit to "
                 + "Allow in Privacy & Security \u{2192} Paste from Other Apps."
         case .deny:
             return "Clipboard history is blocked. Open Privacy & Security \u{2192} "
-                + "Paste from Other Apps and set Capture + to Allow."
+                + "Paste from Other Apps and set Sidekit to Allow."
         }
     }
 

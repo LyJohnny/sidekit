@@ -3,7 +3,7 @@ import ApplicationServices
 import SafariServices
 import SwiftUI
 
-/// Settings for the "Capture + Video" Safari extension. Stored in Capture +'s own
+/// Settings for the "Sidekit Video" Safari extension. Stored in Sidekit's own
 /// preferences as `safariVideo.*`; the extension reads (and, for the popup's toggles,
 /// writes) the same keys through its native handler. Shortcut format matches the
 /// extension: modifiers (ctrl, alt, shift, meta) then the key's web `KeyboardEvent.code`,
@@ -177,7 +177,7 @@ struct SafariVideoSection: View {
 
             if !model.accessibilityOK {
                 HStack {
-                    Label("“Full screen on one side” needs Accessibility permission for Capture +.",
+                    Label("“Full screen on one side” needs Accessibility permission for Sidekit.",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(.orange)
@@ -236,7 +236,7 @@ struct SafariVideoSection: View {
                     .foregroundStyle(.orange)
             }
             fixedRow("Open the extension menu", keys: "⌃U",
-                     note: "Change in Safari Settings › Extensions › Capture + Video.")
+                     note: "Change in Safari Settings › Extensions › Sidekit Video.")
             fixedRow("Adjust zoom while cropping", keys: "⌥ Scroll", note: nil)
             HStack {
                 Spacer()

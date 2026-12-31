@@ -1,5 +1,5 @@
-// Capture + Video: settings shared by the background, content script and popup.
-// The real values live in Capture +'s Settings (Safari Video section); these are the
+// Sidekit Video: settings shared by the background, content script and popup.
+// The real values live in Sidekit's Settings (Safari Video section); these are the
 // defaults until the extension has read them. Shortcut format: modifiers in the order
 // ctrl, alt, shift, meta, then the key's KeyboardEvent.code, joined with "+".
 var CPXV_DEFAULTS = {   // var, not const: content scripts may load this file twice in one page world

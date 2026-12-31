@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "Capture + Video",
+    "name": "Sidekit Video",
     "description": "Fill the Safari window with a page's video player, crop black bars, and snap the window to part of the screen.",
     "version": "2.0.1",
     "icons": {
@@ -15,7 +15,7 @@
             "16": "images/toolbar-icon.svg",
             "32": "images/toolbar-icon.svg"
         },
-        "default_title": "Capture + Video",
+        "default_title": "Sidekit Video",
         "default_popup": "popup.html"
     },
     "permissions": [
@@ -45,7 +45,7 @@
             "suggested_key": {
                 "default": "MacCtrl+U"
             },
-            "description": "Open the Capture + Video menu"
+            "description": "Open the Sidekit Video menu"
         }
     }
 }

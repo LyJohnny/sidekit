@@ -15,7 +15,7 @@ import UniformTypeIdentifiers
 /// and an optional `onDelete` closure; both style-callback closures receive a
 /// flattened, full-resolution `NSImage`.
 ///
-/// Loosely coupled: no dependencies on other Capture + modules.
+/// Loosely coupled: no dependencies on other Sidekit modules.
 ///
 /// Usage:
 /// ```

@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppSettings.shared.syncLoginItemState()
             SafariSplitScreen.resumeAfterLaunch()
 
-            // Install a standard main menu. Capture + is an accessory app so this menu
+            // Install a standard main menu. Sidekit is an accessory app so this menu
             // never shows, but its key equivalents route the standard text-editing
             // shortcuts (Cmd-A/C/V/X/Z) to whatever text field is first responder.
             MainMenu.install()

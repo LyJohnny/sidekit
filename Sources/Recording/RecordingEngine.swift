@@ -1,6 +1,6 @@
 //
 //  RecordingEngine.swift
-//  Capture + — Feature 3: Screen recording
+//  Sidekit — Feature 3: Screen recording
 //
 //  ScreenCaptureKit record-to-file engine (macOS 15+ SCRecordingOutput API).
 //  SCKit writes screen + system audio + optional mic into ONE .mp4 itself —
@@ -43,7 +43,7 @@ public enum RecordingError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .screenRecordingPermissionDenied:
-            return "Capture + doesn't have Screen Recording permission. Enable it in "
+            return "Sidekit doesn't have Screen Recording permission. Enable it in "
                 + "System Settings → Privacy & Security → Screen & System Audio Recording, "
                 + "then try again."
         case .noDisplayAvailable:
@@ -216,7 +216,7 @@ public final class RecordingEngine: NSObject, @unchecked Sendable {
 
     /// On-screen windows worth offering as a capture target: normal
     /// application windows (layer 0) that are on screen, have a non-zero size,
-    /// and carry a title or an owning app. Capture +'s own windows and desktop /
+    /// and carry a title or an owning app. Sidekit's own windows and desktop /
     /// system chrome are filtered out.
     ///
     /// Ordering follows `SCShareableContent`, which lists windows front-to-back,
@@ -247,7 +247,7 @@ public final class RecordingEngine: NSObject, @unchecked Sendable {
             // Non-zero size.
             guard window.frame.width >= 1, window.frame.height >= 1 else { return false }
 
-            // Exclude Capture +'s own windows.
+            // Exclude Sidekit's own windows.
             if let app = window.owningApplication {
                 if let ownBundleID, app.bundleIdentifier == ownBundleID { return false }
                 if app.processID == ownPID { return false }
@@ -623,7 +623,7 @@ public final class RecordingEngine: NSObject, @unchecked Sendable {
         config.capturesAudio = captureSystemAudio
         config.sampleRate = 48_000
         config.channelCount = 2
-        // Don't record Capture +'s own output audio back into the file.
+        // Don't record Sidekit's own output audio back into the file.
         config.excludesCurrentProcessAudio = true
         if includeMicrophone {
             config.captureMicrophone = true
