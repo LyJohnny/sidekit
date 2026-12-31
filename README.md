@@ -8,8 +8,6 @@
 
 Screenshots go straight to your clipboard instead of your desktop. Recordings capture system audio and, if you want, your mic. Everything stays on your Mac.
 
-[![Download for macOS](https://img.shields.io/github/v/release/LyJohnny/sidekit?label=Download%20for%20macOS&style=for-the-badge&logo=apple&logoColor=white&color=1d1d1f)](../../releases/latest)
-
 macOS 15 or later · Apple silicon · Free and open source
 
 <br />
@@ -80,14 +78,12 @@ macOS asks for each one the first time it is needed, and Sidekit works without t
 
 ## Install
 
-> The current download is still 0.7.0, under the old name (**Capture-Plus.dmg**, **Capture +**) and without the Safari extension. Sidekit 2.1 is the next release.
+> The 2.1 download is on its way. Until then, [build it from source](#build-from-source).
 
 1. Download **Sidekit.dmg** from the [latest release](../../releases/latest).
 2. Open it and drag **Sidekit** into **Applications**.
 3. Open Sidekit from Applications. It is signed and notarized by Apple, so there is no warning to click through.
 4. The first time you take a screenshot or recording, macOS asks for **Screen Recording** permission. Allow it; that is what lets Sidekit see your screen.
-
-**Coming from Capture +?** Sidekit is the same app under a new name, and keeps your settings and save folders. An in-app update needs nothing from you, though the file in Applications keeps its old name. If you install from the disk image instead, quit Capture + and move it to the Trash first, so you don't end up running both.
 
 Updates arrive inside the app: it checks once a day and offers new versions, or use **Check for Updates…** in the menu.
 
@@ -107,7 +103,7 @@ brew install xcodegen
 ./scripts/build.sh
 
 # 4. (Optional) Package a notarized disk image → dist/Sidekit.dmg
-#    (needs the "capture-plus-notary" notarytool keychain profile, see the script)
+#    (needs a notarytool keychain profile, see the script)
 ./scripts/make-dmg.sh
 
 # 5. (Maintainer) Cut a release: version bump, build, notarize, GitHub release, update feed
