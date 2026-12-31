@@ -20,9 +20,9 @@ macOS 15 or later · Apple silicon · Free and open source
 
 ## See it in action
 
-| Clipboard history | Settings |
-|---|---|
-| ![Clipboard history](docs/screenshots/clipboard.png) | ![Settings](docs/screenshots/settings.png) |
+| Clipboard history | Safari video shortcuts | Settings |
+|---|---|---|
+| ![Clipboard history](docs/screenshots/clipboard.png) | ![Safari video shortcuts](docs/screenshots/safari.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## What it does
 
@@ -79,6 +79,8 @@ macOS asks for each one the first time it is needed, and Sidekit works without t
 | Split full screen in Safari | Accessibility as well |
 
 ## Install
+
+> The current download is still 0.7.0, under the old name (**Capture-Plus.dmg**, **Capture +**) and without the Safari extension. Sidekit 2.1 is the next release.
 
 1. Download **Sidekit.dmg** from the [latest release](../../releases/latest).
 2. Open it and drag **Sidekit** into **Applications**.
